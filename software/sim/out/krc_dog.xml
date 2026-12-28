@@ -1,0 +1,334 @@
+<mujoco model="krc_dog">
+<compiler angle="degree" meshdir="mj" autolimits="true" balanceinertia="true"/>
+<option timestep="0.0005" integrator="implicitfast" cone="elliptic" impratio="10" iterations="60"/>
+<visual><global offwidth="1600" offheight="1000"/><quality shadowsize="4096"/><map znear="0.01"/><headlight ambient="0.35 0.35 0.35" diffuse="0.45 0.45 0.45"/></visual>
+<default>
+  <default class="vis"><geom type="mesh" contype="0" conaffinity="0" group="2"/></default>
+  <default class="col"><geom contype="2" conaffinity="3" group="3" friction="0.35 0.005 0.0001"/></default>
+  <default class="foot"><geom contype="2" conaffinity="3" group="3" friction="0.8 0.005 0.0001" rgba="0.3 0.3 0.3 0.5" priority="1"/></default>
+  <default class="act"><joint type="hinge" armature="0.012717" frictionloss="0.423" damping="0.02025"/></default>
+  <default class="free4"><joint type="hinge" damping="0.005" armature="0.0002"/></default>
+</default>
+<asset>
+  <texture name="grid" type="2d" builtin="checker" rgb1="0.92 0.92 0.93" rgb2="0.85 0.86 0.88" width="300" height="300"/>
+  <material name="grid" texture="grid" texrepeat="10 10" texuniform="true" reflectance="0"/>
+  <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2="0.8 0.85 0.9" width="64" height="64"/>
+  <mesh name="base_dark" file="base_dark.stl" inertia="shell"/>
+<mesh name="base_light" file="base_light.stl" inertia="shell"/>
+<mesh name="h_base_body" file="h_base_body.stl"/>
+<mesh name="h_base_body_cover" file="h_base_body_cover.stl"/>
+<mesh name="h_base_handle" file="h_base_handle.stl"/>
+<mesh name="h_base_housing_front" file="h_base_housing_front.stl"/>
+<mesh name="h_base_housing_in" file="h_base_housing_in.stl"/>
+<mesh name="FR_hip_dark" file="FR_hip_dark.stl" inertia="shell"/>
+<mesh name="FR_hip_light" file="FR_hip_light.stl" inertia="shell"/>
+<mesh name="h_FR_hip_housing_flont_out" file="h_FR_hip_housing_flont_out.stl"/>
+<mesh name="h_FR_hip_cover" file="h_FR_hip_cover.stl"/>
+<mesh name="h_FR_hip_housing_in" file="h_FR_hip_housing_in.stl"/>
+<mesh name="FR_thigh_dark" file="FR_thigh_dark.stl" inertia="shell"/>
+<mesh name="FR_thigh_light" file="FR_thigh_light.stl" inertia="shell"/>
+<mesh name="h_FR_thigh_output_cover" file="h_FR_thigh_output_cover.stl"/>
+<mesh name="h_FR_thigh_housing_leg_flont" file="h_FR_thigh_housing_leg_flont.stl"/>
+<mesh name="h_FR_thigh_housing_leg_in" file="h_FR_thigh_housing_leg_in.stl"/>
+<mesh name="h_FR_thigh_leg_cover" file="h_FR_thigh_leg_cover.stl"/>
+<mesh name="FR_crank_dark" file="FR_crank_dark.stl" inertia="shell"/>
+<mesh name="FR_rod_dark" file="FR_rod_dark.stl" inertia="shell"/>
+<mesh name="FR_rod_light" file="FR_rod_light.stl" inertia="shell"/>
+<mesh name="FR_shank_dark" file="FR_shank_dark.stl" inertia="shell"/>
+<mesh name="FR_shank_light" file="FR_shank_light.stl" inertia="shell"/>
+<mesh name="h_FR_shank_leg" file="h_FR_shank_leg.stl"/>
+<mesh name="h_FR_shank_leg2" file="h_FR_shank_leg2.stl"/>
+<mesh name="FL_hip_dark" file="FL_hip_dark.stl" inertia="shell"/>
+<mesh name="FL_hip_light" file="FL_hip_light.stl" inertia="shell"/>
+<mesh name="h_FL_hip_housing_flont_out" file="h_FL_hip_housing_flont_out.stl"/>
+<mesh name="h_FL_hip_cover" file="h_FL_hip_cover.stl"/>
+<mesh name="h_FL_hip_housing_in" file="h_FL_hip_housing_in.stl"/>
+<mesh name="FL_thigh_dark" file="FL_thigh_dark.stl" inertia="shell"/>
+<mesh name="FL_thigh_light" file="FL_thigh_light.stl" inertia="shell"/>
+<mesh name="h_FL_thigh_output_cover" file="h_FL_thigh_output_cover.stl"/>
+<mesh name="h_FL_thigh_housing_leg_flont" file="h_FL_thigh_housing_leg_flont.stl"/>
+<mesh name="h_FL_thigh_housing_leg_in" file="h_FL_thigh_housing_leg_in.stl"/>
+<mesh name="h_FL_thigh_leg_cover" file="h_FL_thigh_leg_cover.stl"/>
+<mesh name="FL_crank_dark" file="FL_crank_dark.stl" inertia="shell"/>
+<mesh name="FL_rod_dark" file="FL_rod_dark.stl" inertia="shell"/>
+<mesh name="FL_rod_light" file="FL_rod_light.stl" inertia="shell"/>
+<mesh name="FL_shank_dark" file="FL_shank_dark.stl" inertia="shell"/>
+<mesh name="FL_shank_light" file="FL_shank_light.stl" inertia="shell"/>
+<mesh name="h_FL_shank_leg" file="h_FL_shank_leg.stl"/>
+<mesh name="h_FL_shank_leg2" file="h_FL_shank_leg2.stl"/>
+<mesh name="BL_hip_dark" file="BL_hip_dark.stl" inertia="shell"/>
+<mesh name="BL_hip_light" file="BL_hip_light.stl" inertia="shell"/>
+<mesh name="h_BL_hip_housing_flont_out" file="h_BL_hip_housing_flont_out.stl"/>
+<mesh name="h_BL_hip_cover" file="h_BL_hip_cover.stl"/>
+<mesh name="h_BL_hip_housing_in" file="h_BL_hip_housing_in.stl"/>
+<mesh name="BL_thigh_dark" file="BL_thigh_dark.stl" inertia="shell"/>
+<mesh name="BL_thigh_light" file="BL_thigh_light.stl" inertia="shell"/>
+<mesh name="h_BL_thigh_output_cover" file="h_BL_thigh_output_cover.stl"/>
+<mesh name="h_BL_thigh_housing_leg_flont" file="h_BL_thigh_housing_leg_flont.stl"/>
+<mesh name="h_BL_thigh_housing_leg_in" file="h_BL_thigh_housing_leg_in.stl"/>
+<mesh name="h_BL_thigh_leg_cover" file="h_BL_thigh_leg_cover.stl"/>
+<mesh name="BL_crank_dark" file="BL_crank_dark.stl" inertia="shell"/>
+<mesh name="BL_rod_dark" file="BL_rod_dark.stl" inertia="shell"/>
+<mesh name="BL_rod_light" file="BL_rod_light.stl" inertia="shell"/>
+<mesh name="BL_shank_dark" file="BL_shank_dark.stl" inertia="shell"/>
+<mesh name="BL_shank_light" file="BL_shank_light.stl" inertia="shell"/>
+<mesh name="h_BL_shank_leg" file="h_BL_shank_leg.stl"/>
+<mesh name="h_BL_shank_leg2" file="h_BL_shank_leg2.stl"/>
+<mesh name="BR_hip_dark" file="BR_hip_dark.stl" inertia="shell"/>
+<mesh name="BR_hip_light" file="BR_hip_light.stl" inertia="shell"/>
+<mesh name="h_BR_hip_housing_flont_out" file="h_BR_hip_housing_flont_out.stl"/>
+<mesh name="h_BR_hip_cover" file="h_BR_hip_cover.stl"/>
+<mesh name="h_BR_hip_housing_in" file="h_BR_hip_housing_in.stl"/>
+<mesh name="BR_thigh_dark" file="BR_thigh_dark.stl" inertia="shell"/>
+<mesh name="BR_thigh_light" file="BR_thigh_light.stl" inertia="shell"/>
+<mesh name="h_BR_thigh_output_cover" file="h_BR_thigh_output_cover.stl"/>
+<mesh name="h_BR_thigh_housing_leg_flont" file="h_BR_thigh_housing_leg_flont.stl"/>
+<mesh name="h_BR_thigh_housing_leg_in" file="h_BR_thigh_housing_leg_in.stl"/>
+<mesh name="h_BR_thigh_leg_cover" file="h_BR_thigh_leg_cover.stl"/>
+<mesh name="BR_crank_dark" file="BR_crank_dark.stl" inertia="shell"/>
+<mesh name="BR_rod_dark" file="BR_rod_dark.stl" inertia="shell"/>
+<mesh name="BR_rod_light" file="BR_rod_light.stl" inertia="shell"/>
+<mesh name="BR_shank_dark" file="BR_shank_dark.stl" inertia="shell"/>
+<mesh name="BR_shank_light" file="BR_shank_light.stl" inertia="shell"/>
+<mesh name="h_BR_shank_leg" file="h_BR_shank_leg.stl"/>
+<mesh name="h_BR_shank_leg2" file="h_BR_shank_leg2.stl"/>
+</asset>
+<worldbody>
+  <light pos="0 0 3" dir="0 0 -1" directional="true" diffuse="0.5 0.5 0.5"/>
+  <geom name="floor" type="plane" size="5 5 0.1" material="grid" contype="1" conaffinity="2" friction="0.35 0.005 0.0001"/>
+  <body name="base" pos="0 0 0.1245">
+    <freejoint name="root"/>
+    <inertial pos="-0.001176296 -0.0001974881 0.008952261" mass="5.62308" fullinertia="0.03292402 0.07178951 0.09165066 0.0001157464 0.0004944787 1.551602e-05"/>
+    <geom class="vis" mesh="base_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="base_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_base_body" type="mesh" mesh="h_base_body"/>
+<geom class="col" name="h_base_body_cover" type="mesh" mesh="h_base_body_cover"/>
+<geom class="col" name="h_base_handle" type="mesh" mesh="h_base_handle"/>
+<geom class="col" name="h_base_housing_front" type="mesh" mesh="h_base_housing_front"/>
+<geom class="col" name="h_base_housing_in" type="mesh" mesh="h_base_housing_in"/>
+
+    <site name="imu" pos="0.03847 -0.02595 -0.032823" size="0.005"/>
+    
+    <body name="FR_hip" pos="0.236 -0.075 0">
+      <joint name="FR_body" class="act" axis="1 0 0" range="-48 48" ref="0.0"/>
+      <inertial pos="-0.002740661 0.008598264 -5.256221e-05" mass="0.842635" fullinertia="0.0006336128 0.0009981792 0.000747629 -2.527943e-05 8.029664e-08 1.653488e-06"/>
+      <geom class="vis" mesh="FR_hip_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FR_hip_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FR_hip_housing_flont_out" type="mesh" mesh="h_FR_hip_housing_flont_out"/>
+<geom class="col" name="h_FR_hip_cover" type="mesh" mesh="h_FR_hip_cover"/>
+<geom class="col" name="h_FR_hip_housing_in" type="mesh" mesh="h_FR_hip_housing_in"/>
+
+      <body name="FR_thigh" pos="0 0 0">
+        <joint name="FR_hip" class="act" axis="0 -1 0" range="-110 30" ref="-66.573"/>
+        <inertial pos="-0.03281825 -0.09483482 -0.00866729" mass="1.20942" fullinertia="0.002519172 0.007574784 0.007598724 -0.00141809 -0.001647951 -0.000368771"/>
+        <geom class="vis" mesh="FR_thigh_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FR_thigh_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FR_thigh_output_cover" type="mesh" mesh="h_FR_thigh_output_cover"/>
+<geom class="col" name="h_FR_thigh_housing_leg_flont" type="mesh" mesh="h_FR_thigh_housing_leg_flont"/>
+<geom class="col" name="h_FR_thigh_housing_leg_in" type="mesh" mesh="h_FR_thigh_housing_leg_in"/>
+<geom class="col" name="h_FR_thigh_leg_cover" type="mesh" mesh="h_FR_thigh_leg_cover"/>
+
+        <body name="FR_crank" pos="0 -0.10925 0">
+          <joint name="FR_tin" class="act" axis="0 -1 0" ref="-48.9012"/>
+          <inertial pos="-0.008023832 -0.008416895 0.003822736" mass="0.0298031" fullinertia="7.915533e-06 1.668779e-05 1.20968e-05 -1.885118e-06 2.576968e-06 8.981129e-07"/>
+          <geom class="vis" mesh="FR_crank_dark" rgba="0.16 0.16 0.17 1"/>
+
+          <body name="FR_rod" pos="-0.03159727 -0.0215 0.01505366">
+            <joint name="FR_rodj" class="free4" axis="0 -1 0"/>
+            <inertial pos="-0.1246391 -3.996803e-15 -0.05454432" mass="0.0590174" fullinertia="8.539938e-05 0.0004708361 0.0003866131 -6.316441e-19 -0.0001765382 -1.922444e-19"/>
+            <geom class="vis" mesh="FR_rod_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FR_rod_light" rgba="0.87 0.85 0.80 1"/>
+
+          </body>
+        </body>
+        <body name="FR_shank" pos="-0.2293918 -0.14325 -0.09939521">
+          <joint name="FR_knee" class="free4" axis="0 -1 0" range="47.5 156.5" limited="true" ref="156.0"/>
+          <inertial pos="0.1248789 0.0120546 0.01512803" mass="0.157179" fullinertia="5.426319e-05 0.001424128 0.001395175 -7.923896e-06 -3.138677e-05 -5.492167e-07"/>
+          <geom class="vis" mesh="FR_shank_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FR_shank_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FR_shank_leg" type="mesh" mesh="h_FR_shank_leg"/>
+<geom class="col" name="h_FR_shank_leg2" type="mesh" mesh="h_FR_shank_leg2"/>
+
+          <geom name="FR_foot" class="foot" type="sphere" size="0.0225" pos="0.2499874 0.0135 -0.002500015"/>
+          <site name="FR_foot" pos="0.2499874 0.0135 -0.002500015" size="0.004"/>
+        </body>
+      </body>
+    </body>
+    <body name="FL_hip" pos="0.236 0.075 0">
+      <joint name="FL_body" class="act" axis="-1 0 0" range="-48 48" ref="0.0"/>
+      <inertial pos="-0.002736928 -0.008598264 -5.301894e-05" mass="0.842635" fullinertia="0.0006335931 0.0009981964 0.0007476659 2.537601e-05 2.186464e-09 -1.665303e-06"/>
+      <geom class="vis" mesh="FL_hip_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FL_hip_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FL_hip_housing_flont_out" type="mesh" mesh="h_FL_hip_housing_flont_out"/>
+<geom class="col" name="h_FL_hip_cover" type="mesh" mesh="h_FL_hip_cover"/>
+<geom class="col" name="h_FL_hip_housing_in" type="mesh" mesh="h_FL_hip_housing_in"/>
+
+      <body name="FL_thigh" pos="0 0 0">
+        <joint name="FL_hip" class="act" axis="0 -1 0" range="-110 30" ref="-66.573"/>
+        <inertial pos="-0.03281557 0.09483481 -0.008668331" mass="1.20942" fullinertia="0.002519086 0.007574952 0.007598977 0.001418236 -0.001647991 0.0003687095"/>
+        <geom class="vis" mesh="FL_thigh_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FL_thigh_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FL_thigh_output_cover" type="mesh" mesh="h_FL_thigh_output_cover"/>
+<geom class="col" name="h_FL_thigh_housing_leg_flont" type="mesh" mesh="h_FL_thigh_housing_leg_flont"/>
+<geom class="col" name="h_FL_thigh_housing_leg_in" type="mesh" mesh="h_FL_thigh_housing_leg_in"/>
+<geom class="col" name="h_FL_thigh_leg_cover" type="mesh" mesh="h_FL_thigh_leg_cover"/>
+
+        <body name="FL_crank" pos="0 0.10925 0">
+          <joint name="FL_tin" class="act" axis="0 -1 0" ref="-48.9012"/>
+          <inertial pos="-0.008023832 0.008416895 0.003822736" mass="0.0298031" fullinertia="7.915533e-06 1.668779e-05 1.20968e-05 1.885118e-06 2.576968e-06 -8.981129e-07"/>
+          <geom class="vis" mesh="FL_crank_dark" rgba="0.16 0.16 0.17 1"/>
+
+          <body name="FL_rod" pos="-0.03159727 0.0215 0.01505366">
+            <joint name="FL_rodj" class="free4" axis="0 -1 0"/>
+            <inertial pos="-0.1246391 4.107825e-15 -0.05454432" mass="0.0590174" fullinertia="8.539938e-05 0.0004708361 0.0003866131 1.546596e-18 -0.0001765382 3.974492e-19"/>
+            <geom class="vis" mesh="FL_rod_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FL_rod_light" rgba="0.87 0.85 0.80 1"/>
+
+          </body>
+        </body>
+        <body name="FL_shank" pos="-0.2293918 0.14325 -0.09939521">
+          <joint name="FL_knee" class="free4" axis="0 -1 0" range="47.5 156.5" limited="true" ref="156.0"/>
+          <inertial pos="0.1248793 -0.0120546 0.01512796" mass="0.15718" fullinertia="5.426337e-05 0.001424134 0.001395181 7.923979e-06 -3.138583e-05 5.492071e-07"/>
+          <geom class="vis" mesh="FL_shank_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="FL_shank_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_FL_shank_leg" type="mesh" mesh="h_FL_shank_leg"/>
+<geom class="col" name="h_FL_shank_leg2" type="mesh" mesh="h_FL_shank_leg2"/>
+
+          <geom name="FL_foot" class="foot" type="sphere" size="0.0225" pos="0.2499874 -0.0135 -0.002500015"/>
+          <site name="FL_foot" pos="0.2499874 -0.0135 -0.002500015" size="0.004"/>
+        </body>
+      </body>
+    </body>
+    <body name="BL_hip" pos="-0.236 0.075 0">
+      <joint name="BL_body" class="act" axis="-1 0 0" range="-48 48" ref="0.0"/>
+      <inertial pos="0.002740661 -0.008598264 -5.256221e-05" mass="0.842635" fullinertia="0.0006336128 0.0009981792 0.000747629 -2.527943e-05 -8.029664e-08 -1.653488e-06"/>
+      <geom class="vis" mesh="BL_hip_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BL_hip_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BL_hip_housing_flont_out" type="mesh" mesh="h_BL_hip_housing_flont_out"/>
+<geom class="col" name="h_BL_hip_cover" type="mesh" mesh="h_BL_hip_cover"/>
+<geom class="col" name="h_BL_hip_housing_in" type="mesh" mesh="h_BL_hip_housing_in"/>
+
+      <body name="BL_thigh" pos="0 0 0">
+        <joint name="BL_hip" class="act" axis="0 -1 0" range="-110 30" ref="-66.573"/>
+        <inertial pos="-0.03284698 0.09483481 -0.00865262" mass="1.20942" fullinertia="0.002519141 0.007572786 0.007596757 0.001415915 -0.001648491 0.0003698701"/>
+        <geom class="vis" mesh="BL_thigh_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BL_thigh_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BL_thigh_output_cover" type="mesh" mesh="h_BL_thigh_output_cover"/>
+<geom class="col" name="h_BL_thigh_housing_leg_flont" type="mesh" mesh="h_BL_thigh_housing_leg_flont"/>
+<geom class="col" name="h_BL_thigh_housing_leg_in" type="mesh" mesh="h_BL_thigh_housing_leg_in"/>
+<geom class="col" name="h_BL_thigh_leg_cover" type="mesh" mesh="h_BL_thigh_leg_cover"/>
+
+        <body name="BL_crank" pos="0 0.10925 0">
+          <joint name="BL_tin" class="act" axis="0 -1 0" ref="-48.9012"/>
+          <inertial pos="-0.008023832 0.008416895 0.003822736" mass="0.0298031" fullinertia="7.915533e-06 1.668779e-05 1.20968e-05 1.885118e-06 2.576968e-06 -8.981129e-07"/>
+          <geom class="vis" mesh="BL_crank_dark" rgba="0.16 0.16 0.17 1"/>
+
+          <body name="BL_rod" pos="-0.03159727 0.0215 0.01505366">
+            <joint name="BL_rodj" class="free4" axis="0 -1 0"/>
+            <inertial pos="-0.1246391 2.914335e-15 -0.05454432" mass="0.0590174" fullinertia="8.539938e-05 0.0004708361 0.0003866131 1.186208e-18 -0.0001765382 3.781224e-19"/>
+            <geom class="vis" mesh="BL_rod_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BL_rod_light" rgba="0.87 0.85 0.80 1"/>
+
+          </body>
+        </body>
+        <body name="BL_shank" pos="-0.2293918 0.14325 -0.09939521">
+          <joint name="BL_knee" class="free4" axis="0 -1 0" range="47.5 156.5" limited="true" ref="156.0"/>
+          <inertial pos="0.1248793 -0.0120546 0.01512796" mass="0.15718" fullinertia="5.426337e-05 0.001424134 0.001395181 7.923978e-06 -3.138583e-05 5.49207e-07"/>
+          <geom class="vis" mesh="BL_shank_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BL_shank_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BL_shank_leg" type="mesh" mesh="h_BL_shank_leg"/>
+<geom class="col" name="h_BL_shank_leg2" type="mesh" mesh="h_BL_shank_leg2"/>
+
+          <geom name="BL_foot" class="foot" type="sphere" size="0.0225" pos="0.2499874 -0.0135 -0.002500015"/>
+          <site name="BL_foot" pos="0.2499874 -0.0135 -0.002500015" size="0.004"/>
+        </body>
+      </body>
+    </body>
+    <body name="BR_hip" pos="-0.236 -0.075 0">
+      <joint name="BR_body" class="act" axis="1 0 0" range="-48 48" ref="0.0"/>
+      <inertial pos="0.002736928 0.008598264 -5.301894e-05" mass="0.842635" fullinertia="0.0006335931 0.0009981964 0.0007476659 2.537601e-05 -2.186464e-09 1.665303e-06"/>
+      <geom class="vis" mesh="BR_hip_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BR_hip_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BR_hip_housing_flont_out" type="mesh" mesh="h_BR_hip_housing_flont_out"/>
+<geom class="col" name="h_BR_hip_cover" type="mesh" mesh="h_BR_hip_cover"/>
+<geom class="col" name="h_BR_hip_housing_in" type="mesh" mesh="h_BR_hip_housing_in"/>
+
+      <body name="BR_thigh" pos="0 0 0">
+        <joint name="BR_hip" class="act" axis="0 -1 0" range="-110 30" ref="-66.573"/>
+        <inertial pos="-0.03284966 -0.09483482 -0.00865158" mass="1.20942" fullinertia="0.002519227 0.007572619 0.007596503 -0.00141577 -0.001648451 -0.0003699317"/>
+        <geom class="vis" mesh="BR_thigh_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BR_thigh_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BR_thigh_output_cover" type="mesh" mesh="h_BR_thigh_output_cover"/>
+<geom class="col" name="h_BR_thigh_housing_leg_flont" type="mesh" mesh="h_BR_thigh_housing_leg_flont"/>
+<geom class="col" name="h_BR_thigh_housing_leg_in" type="mesh" mesh="h_BR_thigh_housing_leg_in"/>
+<geom class="col" name="h_BR_thigh_leg_cover" type="mesh" mesh="h_BR_thigh_leg_cover"/>
+
+        <body name="BR_crank" pos="0 -0.10925 0">
+          <joint name="BR_tin" class="act" axis="0 -1 0" ref="-48.9012"/>
+          <inertial pos="-0.008023832 -0.008416895 0.003822736" mass="0.0298031" fullinertia="7.915533e-06 1.668779e-05 1.20968e-05 -1.885118e-06 2.576968e-06 8.981129e-07"/>
+          <geom class="vis" mesh="BR_crank_dark" rgba="0.16 0.16 0.17 1"/>
+
+          <body name="BR_rod" pos="-0.03159727 -0.0215 0.01505366">
+            <joint name="BR_rodj" class="free4" axis="0 -1 0"/>
+            <inertial pos="-0.1246391 -3.969047e-15 -0.05454432" mass="0.0590174" fullinertia="8.539938e-05 0.0004708361 0.0003866131 2.21803e-18 -0.0001765382 -3.400373e-19"/>
+            <geom class="vis" mesh="BR_rod_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BR_rod_light" rgba="0.87 0.85 0.80 1"/>
+
+          </body>
+        </body>
+        <body name="BR_shank" pos="-0.2293918 -0.14325 -0.09939521">
+          <joint name="BR_knee" class="free4" axis="0 -1 0" range="47.5 156.5" limited="true" ref="156.0"/>
+          <inertial pos="0.1248789 0.0120546 0.01512803" mass="0.157179" fullinertia="5.426319e-05 0.001424128 0.001395175 -7.923895e-06 -3.138677e-05 -5.492166e-07"/>
+          <geom class="vis" mesh="BR_shank_dark" rgba="0.16 0.16 0.17 1"/>
+<geom class="vis" mesh="BR_shank_light" rgba="0.87 0.85 0.80 1"/>
+<geom class="col" name="h_BR_shank_leg" type="mesh" mesh="h_BR_shank_leg"/>
+<geom class="col" name="h_BR_shank_leg2" type="mesh" mesh="h_BR_shank_leg2"/>
+
+          <geom name="BR_foot" class="foot" type="sphere" size="0.0225" pos="0.2499874 0.0135 -0.002500015"/>
+          <site name="BR_foot" pos="0.2499874 0.0135 -0.002500015" size="0.004"/>
+        </body>
+      </body>
+    </body>
+  </body>
+</worldbody>
+<contact><exclude body1="base" body2="FR_hip"/>
+<exclude body1="base" body2="FR_thigh"/>
+<exclude body1="FR_hip" body2="FR_thigh"/>
+<exclude body1="FR_thigh" body2="FR_shank"/>
+<exclude body1="FR_hip" body2="FR_shank"/>
+<exclude body1="base" body2="FL_hip"/>
+<exclude body1="base" body2="FL_thigh"/>
+<exclude body1="FL_hip" body2="FL_thigh"/>
+<exclude body1="FL_thigh" body2="FL_shank"/>
+<exclude body1="FL_hip" body2="FL_shank"/>
+<exclude body1="base" body2="BL_hip"/>
+<exclude body1="base" body2="BL_thigh"/>
+<exclude body1="BL_hip" body2="BL_thigh"/>
+<exclude body1="BL_thigh" body2="BL_shank"/>
+<exclude body1="BL_hip" body2="BL_shank"/>
+<exclude body1="base" body2="BR_hip"/>
+<exclude body1="base" body2="BR_thigh"/>
+<exclude body1="BR_hip" body2="BR_thigh"/>
+<exclude body1="BR_thigh" body2="BR_shank"/>
+<exclude body1="BR_hip" body2="BR_shank"/>
+</contact>
+<equality><connect name="FR_E" body1="FR_rod" body2="FR_shank" anchor="-0.231817 -0.0035 -0.1062349" solref="0.002 1" solimp="0.99 0.999 0.0005"/>
+<connect name="FL_E" body1="FL_rod" body2="FL_shank" anchor="-0.231817 0.0035 -0.1062349" solref="0.002 1" solimp="0.99 0.999 0.0005"/>
+<connect name="BL_E" body1="BL_rod" body2="BL_shank" anchor="-0.231817 0.0035 -0.1062349" solref="0.002 1" solimp="0.99 0.999 0.0005"/>
+<connect name="BR_E" body1="BR_rod" body2="BR_shank" anchor="-0.231817 -0.0035 -0.1062349" solref="0.002 1" solimp="0.99 0.999 0.0005"/>
+</equality>
+<actuator><motor name="FR_body" joint="FR_body" gear="1"/>
+<motor name="FR_hip" joint="FR_hip" gear="1"/>
+<motor name="FR_tin" joint="FR_tin" gear="1"/>
+<motor name="FL_body" joint="FL_body" gear="1"/>
+<motor name="FL_hip" joint="FL_hip" gear="1"/>
+<motor name="FL_tin" joint="FL_tin" gear="1"/>
+<motor name="BL_body" joint="BL_body" gear="1"/>
+<motor name="BL_hip" joint="BL_hip" gear="1"/>
+<motor name="BL_tin" joint="BL_tin" gear="1"/>
+<motor name="BR_body" joint="BR_body" gear="1"/>
+<motor name="BR_hip" joint="BR_hip" gear="1"/>
+<motor name="BR_tin" joint="BR_tin" gear="1"/>
+</actuator>
+<sensor><accelerometer site="imu" name="acc"/><gyro site="imu" name="gyro"/><framequat objtype="site" objname="imu" name="quat"/></sensor>
+</mujoco>

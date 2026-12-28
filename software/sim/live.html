@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Claude Dog</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8;color:#1d2127;font:14px "Yu Gothic UI",Meiryo,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .panel{position:fixed;left:14px;background:rgba(255,255,255,.92);border:1px solid #c5cbd3;border-radius:8px;padding:12px}
+  #left{position:fixed;left:14px;top:14px;bottom:14px;width:278px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;pointer-events:none;scrollbar-width:none}
+  #left .panel{position:static;pointer-events:auto;flex:none}
+  #act{width:210px}
+  #num{width:252px;margin-top:auto}
+  #bat{left:50%;top:14px;transform:translateX(-50%);width:230px;padding:8px 14px}
+  #bat .r{display:flex;align-items:baseline;justify-content:space-between}
+  #bat b{font-size:20px;font-variant-numeric:tabular-nums}
+  #bc{font-size:12px;color:#5c6672;margin-top:2px;min-height:16px}
+  #bat.off{opacity:.45}
+  #bat.bad #bc{color:#c8102e}
+  #bat.low{background:#c8102e;border-color:#c8102e;color:#fff}
+  #bat.low #bc{color:#fff;font-weight:600}
+  #push{width:252px}
+  #pose{width:252px;padding:8px 12px}
+  #pose .r{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+  #pose .r:last-child{margin-bottom:0}
+  #pose label{flex:1;font-size:13px}
+  #pose input{width:58px;box-sizing:border-box;padding:3px 5px;font:inherit;text-align:right;border:1px solid #b5bdc7;border-radius:4px;background:#fff;color:inherit}
+  #pose input:disabled{opacity:.45}
+  #pose button{display:inline-block;width:30px;flex:none;padding:3px 0;margin:0;font-size:14px;font-weight:400}
+  #left #tune{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:600px;padding:12px 16px;z-index:5}
+  #tune button{width:100%;margin:0 0 8px;font-size:34px;font-weight:700;padding:28px 8px;min-height:120px}
+  #tune button.done{background:#1a7f37;border-color:#1a7f37;color:#fff;opacity:1}
+  #tune_cur{font-size:20px;line-height:1.45;color:#191919}
+  #balw{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px;cursor:pointer}
+  #pad{display:block;margin:0 auto;touch-action:none;cursor:crosshair}
+  #pad.off{opacity:.4;cursor:default}
+  #pad text{font-size:11px;fill:#8a95a2}
+  #push table{margin-top:8px;font-size:12px;min-height:90px}
+  #push tbody{vertical-align:top}
+  #push td{text-align:left;height:17px}
+  #push td:nth-child(2),#push td:nth-child(3){text-align:right}
+  #push td:last-child{text-align:right;width:74px}
+  button{display:block;width:100%;padding:11px 10px;margin:0 0 8px;font:600 15px "Yu Gothic UI",Meiryo,sans-serif;border-radius:6px;
+         border:1px solid #2f6fd0;background:#2f6fd0;color:#fff;cursor:pointer}
+  button:last-of-type{margin-bottom:0}
+  button.sub{background:#fff;color:#1d2127;border-color:#98a2ae}
+  .rise3{margin:0 0 8px}.rise3 div{display:flex;gap:6px}.rise3 span{display:block;font-size:12px;color:#5c6672;margin:0 0 3px}
+  .rise3 button{margin:0;padding:11px 0;flex:1 1 0;min-width:0;white-space:nowrap}.rise3 div+div{margin-top:6px}.rise3 .gap{flex:1 1 0;margin:0}
+  button:disabled{opacity:.35;cursor:default}
+  #st{font-weight:600;font-size:15px;margin-bottom:6px}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th{font-weight:400;color:#5c6672;font-size:12px;text-align:right;padding:1px 0}
+  th:first-child{text-align:left}
+  td{text-align:right;padding:1px 0}
+  #par{left:auto;right:14px;top:14px;width:176px}
+  #par .r{display:flex;align-items:center;margin-bottom:6px}
+  #par label{flex:1}
+  #par i{font-style:normal;font-size:11px;color:#a15c00;margin-left:5px}
+  #par input{width:64px;box-sizing:border-box;padding:3px 5px;font:inherit;text-align:right;border:1px solid #b5bdc7;border-radius:4px;background:#fff;color:inherit}
+  #par input.ch{border-color:#2f6fd0;color:#2f6fd0;font-weight:600}
+  #par button{padding:6px;font-size:13px;font-weight:400}
+  #head{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #d3d9e0}
+  #head .seg{display:flex;align-items:center;gap:4px}
+  #head .seg span{flex:1}
+  #head .seg button{display:inline-block;width:auto;flex:none;padding:4px 7px;margin:0;font-size:12px;font-weight:400;background:#fff;color:#1d2127;border-color:#98a2ae}
+  #head .seg button.on{background:#2f6fd0;color:#fff;border-color:#2f6fd0}
+  #hst{font-size:11px;color:#5c6672;margin-top:5px;min-height:14px;line-height:1.35;white-space:pre-line}
+  #estop{background:#c8102e;border-color:#c8102e}
+  #hst.err{color:#c8102e}
+  #drive{left:auto;right:14px;bottom:14px;display:none;user-select:none}
+  #drive.on{display:block}
+  #drive .pads{display:flex;gap:16px;align-items:center}
+  #drive svg{display:block;touch-action:none;cursor:pointer}
+  #drive .side{width:150px}
+  #drive table{margin-bottom:10px}
+  #drive label{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:10px;cursor:pointer}
+  .keys{color:#5c6672;font-size:12px;margin-top:8px;text-align:center}
+  .foot{color:#5c6672;font-size:12px;margin-top:6px;display:flex;justify-content:space-between}
+  #dance .lead{display:flex;align-items:center;gap:5px;margin:0 0 5px}
+  #dance input{width:46px;box-sizing:border-box;padding:2px 4px;font:inherit;text-align:right;border:1px solid #b5bdc7;border-radius:4px;background:#fff;color:inherit}
+  #dance button{padding:3px 0 5px;font-size:11px;font-weight:400;line-height:1.25;overflow:hidden;white-space:pre-line}
+  #dance button b{display:block;font-size:15px;font-weight:600}
+  #dance button[id^="show_"]{padding:9px 0;font-size:12px;font-weight:600}
+  #dance div+div,#dance .lead+div{margin-top:4px}
+  #dance2 button{padding:3px 0 5px;font-size:11px;font-weight:400;line-height:1.25;overflow:hidden;white-space:pre-line}
+  #dance2 button b{display:block;font-size:15px;font-weight:600}
+  #dance2{margin:8px 0 0}
+  #act button[id^="show_"]{font-size:12px;letter-spacing:-.4px}
+  #dance button.run,#dance2 button.run{opacity:1;background:#1a7f37;border-color:#1a7f37}
+  #dance .lead button{flex:0 0 54px;margin-left:auto;padding:4px 0;font-size:12px;font-weight:600;text-align:center}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="left">
+<div class="panel" id="act">
+  <button id="cal" disabled title="持ち上げて、ぶら下がった脚の 12 軸をストッパーに当てて原点を出す（膝を畳む側へ → ボディを外へ → 股を後ろへ → 起動時姿勢にして持つ）。押す → 持ち上げてもう一度 → 終わったら床に下ろしてもう一度。動いている間は「止める」">キャリブレーション</button>
+  <button id="saveref" class="sub" disabled title="実機につないで、キャリブレーションをしたあと（その電源の間）だけ。いまの姿勢を起動時姿勢として覚える（通電しない・動かさない・読むだけ）。次からは、この姿勢に置いてつなげば、キャリブレーションなしで原点が出る。押すたびに更新">この姿勢を起動時姿勢にする</button>
+  <div class="rise3"><span>起き上がる</span><div>
+    <button id="stand_now" disabled title="V1：起動時姿勢から、足はその場のまま胴体をまっすぐ上げる → 対角の 2 本ずつ踏み直して基準姿勢（2026-11-26 の案。実機では後ろの膝の力が足りずに途中で止まる → 遅れの見張りが伏せて切る）">V1</button>
+    <button id="stand_keep" disabled title="V2：足先を股の後ろ 50 mm へ置いてから、上げながら胴体を前へ寄せて上がる。上がり切ったら終わり（踏み直さない。足はその場の位置のまま立つ）">V2</button>
+    <button id="stand_back" disabled title="V3：足先を股の後ろ 50 mm へ置いてから上がる → 対角の 2 本ずつ踏み直して基準姿勢（2026-12-01 からの案）">V3</button>
+  </div></div>
+  <button id="comcal" disabled title="重心キャリブレーション（この PC のシミュレーションでも実機でも押せる。結果は機体ごとに別に残す）。立っている所から押すだけ。まず、毎回かならず 12/24 の結果の足の位置（前後 −22.8・左右 −7.7 mm）へ寄せて、4 本で立って 2 秒の体の横の傾きを読み、12/24 との差の分だけ足を横へずらしてから足上げを始める（ずらした分は結果に数えない・屈伸はしない）。寄せるのは 12/24 の位置から前後・左右とも ±10 mm まで。途中で止まった回と、左右 30 mm の端に張り付いた回は結果に残さない。対角の 2 本をトロットと同じ長さ（0.45 秒）・高さ（80 mm）で上げて、倒れた側へ寄せる。上げている間の倒れの平均で寄せる。寄せる割合は対角ごとに別々で、その対角の倒れる向きが前の回と反転したら半分にする。落ち着くのを待って反対の対角。足を振り上げた反動のねじれ（上から見た回転）を IMU で読んで対角ごとに覚え、次の足上げから、着いている足で逆へ回して打ち消す。倒れの平均 0.5°・倒れの山 1.5°・ねじれ 2.5° 以下が両方の対角で 2 回ずつ（続けて 4 回）で終わり（入らなければ「収まりませんでした」）。出た足の位置は「足を前へ」「足を横へ」に入る。途中でやめるのは「止める」">重心キャリブレーション</button>
+  <button id="comcalx2" disabled title="倍速重心キャリブレーション：重心キャリブレーションと同じやり方で、足の上げ下ろしだけ倍速トロットに合わせた（浮いている時間 0.225 秒・高さ 40 mm）。結果の置き場は重心キャリブレーションと同じ 1 つ（あとから測った方を、トロットも倍速トロットも使う）">倍速重心キャリブレーション</button>
+  <button id="diag" disabled title="対角で立つ（確かめ用。シミュレーションでも実機でも押せる）。立っている所から押す：足の位置を重心キャリブレーションの結果へ・硬さを重心キャリブレーションと同じ（V27）へ寄せてから、右前と左後を上げて止まる。押すたびに 下ろして 4 本 → 左前と右後を上げる → 下ろして 4 本 → 右前と左後 … 上げ方は重心キャリブレーションと同じ（80 mm を 0.15 秒）。誰も支えないと倒れる（手で持つ）。抜けるのは「止める」">対角で立つ（確かめ用）</button>
+  <button id="trot27" disabled title="トロット（V27）：立っている所から押すだけ。重心キャリブレーションの結果の足の位置で始める。フィードバックのトロット（電流で着地を読む・IMU の傾きと速さで足の置き場所と胴体を戻す力を決める）。周期 0.94 秒・足上げ 80 mm・Kp 46・補償 82 %。値はモデルの中だけで決めた（実機では未確認）。起き上がる前に置いてある間、IMU の零点を測る">トロット</button>
+  <button id="trotx2" disabled title="倍速トロット：トロット（V27）で周期を半分（0.47 秒）・足上げ 40 mm・流れた時の足の置き場所 速さ × 0.20 秒（V27 は 0.106）。ほかの値と速さの上限は V27 のまま。足の位置は、いちばん新しい重心キャリブレーション（ふつう・倍速のどちらでも）の結果">倍速トロット</button>
+  <button id="guard" disabled title="立つ（押されても耐える）：立っている所から押す。4 本で立ったまま、押されたら足の力で耐える。体の速さから「足の力だけでは止めきれない」と判断したら（重心 ＋ 速さ × 0.2 秒 の点が、足の囲いの辺から 100 mm より外へ出たら）、体が動いていく向きへ足を出して足踏みで耐え、体の動きが止まったらまた立つ。終わるときは「止まる」か「伏せる」">立つ（押されても耐える）</button>
+  <div class="rise3" id="dance" title="動き（足はその場に置いたまま。手を振る動きだけ前足が上がる）：この PC・ラズパイ・実機のどれでも押せる。立っている所から押す → 「始まるまで」の秒だけ待つ → 「止まる」を押すまで、同じ動きを繰り返し続ける → 「止まる」で立った基本の姿勢へ戻る（待ちの間も「止まる」でやめられる）。番号つきは動きの表 sim/dance_plan.json の desk（関節の限界まで大きく動く）・番号なしはモーション（控えめ）"><span>動き（足はその場）</span><span class="lead">始まるまで <input id="dance_lead" type="number" min="0" max="10" step="1" value="3" title="押してから動き出すまでの待ち（0〜10 秒）"> 秒<button id="dance_stop" class="sub" disabled title="待っている間：始めずにやめる。動いている間：なめらかに止めて立ち位置へ戻る（右下の「止まる」と同じ）">止まる</button></span><div class="showrow"><button id="show_twist" disabled title="足は床に置いたまま、胴体を左右に傾ける → 前後に傾ける → 向きを振る → 傾きを回す（14 秒）">体をひねる</button><button id="show_circle" disabled title="足は床に置いたまま、胴体で円を描く → 屈伸 → 低い所で円を描く（13 秒）">体を回す</button><button id="show_bow" disabled title="前を下げておじぎ → 戻る → 後ろを下げて伸び（7 秒）">おじぎと伸び</button>
+  </div><div class="showrow">
+    <button id="show_wiggle" disabled title="前を少し下げて、後ろだけ左右に振る（7 秒）">お尻を振る</button><button id="show_paw" disabled title="重心を 3 本の上へ寄せてから、右前の足を前へ上げて振る（7 秒）">お手</button><button id="show_dance" disabled title="1 拍 0.5 秒で、弾む → 左右 → 前後 → 円 → お尻 → おじぎ（27 秒）">ダンス</button>
+  </div></div>
+  <button id="sit" class="sub" disabled title="立っている・起き上がっている途中に。足はその場のまま胴体をまっすぐ下ろし、力を抜いてから切る">伏せる（下ろして切る）</button>
+  <button id="home" class="sub" disabled>起動時姿勢に戻る</button>
+  <button id="estop" disabled title="実機につないでいる間だけ。全部の基板を遮断する（脚は力が抜ける）。スペースキーでも。戻すのは「遮断を解除」">非常停止</button>
+  <button id="clear" class="sub" disabled title="実機につないでいる間だけ。非常停止・保護で遮断した基板を戻す">遮断を解除</button>
+  <div class="rise3" id="oldtrots" style="display:none"><span>トロット（その場で足踏みから）</span><div>
+    <button id="trot1" disabled title="V1：足の位置は設計の −12.6 mm（いまの欄の値が違えば、立ったまま −12.6 mm へ寄せてから）">V1</button>
+    <button id="trot2" disabled title="V2：立ったまま足の位置を −60 mm へ寄せてから（胴体が前へ出る・約 1.6 s）足踏み。シミュレーションで、荷重が 4 本でそろい、後ろへ流れなくなった位置">V2</button>
+    <button id="trot3" disabled title="V3：V2 ＋ 足を右へ 5 mm（関節の電流から推定した重心が右へ 3〜7 mm）。立ったまま寄せてから足踏み">V3</button>
+    <button id="trot4" disabled title="V4：V2 ＋ 足を左へ 10 mm（V3 の逆向き。時計回りの回りを打ち消す向き）。立ったまま寄せてから足踏み">V4</button>
+    <button id="trot5" disabled title="V5：V2 ＋ 足を右へ 10 mm（V4 の左 10 mm で時計回りが強まったので逆へ）。立ったまま寄せてから足踏み">V5</button>
+  </div><div>
+    <button id="trot6" disabled title="V6：V2 ＋ 足を右へ 20 mm。立ったまま寄せてから足踏み">V6</button>
+    <button id="trot7" disabled title="V7：V2 ＋ 足を右へ 15 mm（V6 の回りの減りと、左への流れの間）。立ったまま寄せてから足踏み">V7</button>
+    <button id="trot8" disabled title="V8：V7 ＋ 重力の補償 50 %（着いている足が持つ体重を、関節の前置きトルクで先に入れる。足踏みの予定と関節の角度だけから・IMU は使わない）">V8</button>
+    <button id="trot9" disabled title="V9：V8 で足踏みのテンポを倍に（1 周期 0.6 → 0.3 s）・足上げ 40 → 20 mm（膝の速さを今と同じくらいに）">V9</button>
+    <button id="trot10" disabled title="V10：V8 で足踏みのテンポを 1.5 倍に（1 周期 0.6 → 0.4 s）・足上げ 40 → 30 mm（このテンポで膝の速さが無負荷の 70 % に収まる一番高い足上げ）">V10</button>
+  </div><div>
+    <button id="trot11" disabled title="V11：V8 で足踏みのテンポを 1 秒 4 回の着地に（1 周期 0.6 → 0.5 s）・足上げ 40 mm のまま（膝の速さが無負荷の 69 %）。V10（1 秒 5 回）は胴体の上下の揺れやすい振動数に重なって跳ねた">V11</button>
+    <button id="trot12" disabled title="V12：V8 で着地を 1 秒 3.67 回に（V8 の 3.3 回と V11 の 4 回のちょうど中間・1 周期 0.545 s）・足上げ 40 mm のまま">V12</button>
+    <button id="trot13" disabled title="V13：V8 で着地を 1 秒 6 回に（1 周期 0.333 s・V9 の 6.7 回より少し遅く）・足上げ 25 mm（このテンポで膝の速さが無負荷の 70 % に収まる一番高い足上げ）">V13</button>
+    <button id="trot14" disabled title="V14：V13 で足上げだけ 30 mm に（膝の速さが無負荷の 81 %）">V14</button>
+    <button id="trot15" disabled title="V15：押すだけ（調整なし）。V13 と同じテンポ・足上げのまま、後ろ脚を内へ 65 mm・足の前後 −35 mm・体重で縮む分の 6 割だけ脚を先に伸ばす・床の近くだけゆっくり下ろす。左右と旋回の指令の間だけ足を逆側へ寄せる。IMU・旋回の打ち消しは使わない">V15</button>
+  </div><div>
+    <button id="trot16" disabled title="V16：押すだけ（調整なし）。V15 で 後ろ脚を内へ 85 mm・足の前後 −30 mm（12-18 の 32 項目から。その場で回る時計回りを消す）">V16</button>
+    <button id="trot17" disabled title="V17：押すだけ（調整なし）。V16 で 足を後ろ 60 mm・テンポ 0.30 秒・脚の伸ばし 80 %（切り替えはゆっくり）・横へ歩くとき足を逆側へ 65 mm・後ろへ歩くとき足を前へ 12 mm（12-18：着いた脚のたわみで 1 歩ごとに後ろへ送られるのを、足の位置で消す）">V17</button>
+    <button id="trot18" disabled title="V18：押すだけ（調整なし）。V8 のテンポ（1 周期 0.6 秒）・足上げ 40 mm。足はまっすぐ下（足を内へ 0）・足の前後 −30 mm で、対角の線の交わりが重心の真下（12-19）">V18</button>
+    <button id="trot19" disabled title="V19：押すだけ（調整なし）。V18 をゆっくり（1 周期 1.0 秒）・足上げ 100 mm に。足はまっすぐ下・足の前後 −30 mm から始める（12-19）">V19</button>
+    <button id="trot20" disabled title="V20：押すだけ（調整なし）。V19 で足の前後 −15 mm（12-19 の 9 段で一番静か）。重力の補償 50 % から。「次の項目へ」で 50〜100 % を 10 % ずつ">V20</button>
+  </div><div>
+    <button id="trot21" disabled title="V21：押すだけ（調整なし）。V20 のまま（足の前後 −15・周期 1.0 秒・足上げ 100 mm・補償 50 %）。「次の項目へ」で Kp 20〜50（5 刻み）を 2 回ずつ混ぜた順（Kd 0.15 は固定）">V21</button>
+    <button id="trot22" disabled title="V22：押すだけ。V21 で周期 0.8 秒・足上げ 80 mm・Kp 30（足の前後 −15・補償 50 %・Kd 0.15）。「次の項目へ」は足の前後 −15・−20・−10・−25・−5・−15">V22</button>
+    <button id="trot23" disabled title="V23：押すだけ。周期 1.0 秒・足上げ 100 mm・Kp 30・補償 50 %・足の前後 −15。「次の項目へ」は足の前後 −15・−20・−10・−25・−5・−15">V23</button>
+    <button id="trot24" disabled title="V24：押すだけ。周期 0.5 秒・足上げ 55 mm・Kp 30・補償 50 %・足の前後 −15">V24</button>
+    <button id="trot25" disabled title="V25：押すだけ。周期 0.3 秒・足上げ 25 mm・Kp 30・補償 50 %・足の前後 −15">V25</button>
+  </div><div>
+    <button id="trot26" disabled title="V26：押すだけ。V23（周期 1.0 秒・Kp 30・補償 50 %・足の前後 −15）で、上げた足の前後の振り出しを 75 % で終える・着いている割合 0.7・足上げ 65 mm。「次の項目へ」で V23 のまま → 振り出しだけ → 3 つ全部 を同じ速さで比べる">V26</button>
+    <button id="mpctrot" disabled title="主流のトロット（MIT Cheetah-Software と同じやり方）：着いている足は Convex MPC で決めた床を押す力をそのまま出す・空中の足は足先の柔らかいばね・押されたら流された方へ足を置く。立っている所から押す。重心キャリブレーション（自前・MIT のどちらでも、最後に終わった方）の足の位置で始める。この PC のシミュレーションでも実機でも押せる。実機に近いモデルでは足踏みで 2〜7 秒のうちに転んだ">MIT トロット</button>
+    <button id="comcalb" disabled title="論文（Lee・CMU 2022）の二分探索：対角で立って倒れる向きだけを見て、範囲を半分ずつ狭める。幅 5 mm で終わり">MIT 重心キャリブレーション</button>
+    <button id="trot28" disabled title="V28：押すだけ。ラテラルシーケンスウォーク（1 本ずつ上げる：左後 → 左前 → 右後 → 右前。胴体は振らない案 B）。電流で着地を読む・IMU の傾きを使う。周期 0.84 秒・足上げ 33 mm・Kp 21・補償 51 %。値はモデルの中だけで決めた（実機では未確認）">V28</button>
+    <span class="gap"></span><span class="gap"></span>
+  </div></div>
+</div>
+<div class="panel" id="pose" title="立っている間・歩いている間に変えられる（シミュレーションと実機）。言った値へなめらかに寄せる。胴体の高さ：股の軸から足先まで。足を前へ：足の位置（立っている間の基準姿勢 ＝ 歩くときの着地点。股の真下から。＋ で足が前 ＝ 胴体が後ろ、− で足が後ろ。元は −12.6）。立っている間はどちらも 4 本いっしょにすぐ変わる（足は床に置いたまま胴体が動く）。歩いている間は、高さはすぐ・足の位置は次に上げた足から。足を内へ：左右の足を胴体の下へ寄せる量（0 ＝ 元の幅 410 mm・60 で 290 mm・100 で 210 mm）。上げた足から効く。立っている間に変えると、その場で踏み直す">
+  <div class="r"><label for="ps_h">胴体の高さ mm</label><button class="sub" data-k="h" data-d="-10">−</button><input id="ps_h" type="number" step="5"><button class="sub" data-k="h" data-d="10">＋</button></div>
+  <div class="r"><label for="ps_dx">足を前へ mm</label><button class="sub" data-k="dx" data-d="-2">−</button><input id="ps_dx" type="number" step="1"><button class="sub" data-k="dx" data-d="2">＋</button></div>
+  <div class="r"><label for="ps_dy" title="後ろ脚（V15 以外は 4 本とも）を元の幅から内へ">足を内へ（後ろ）mm</label><button class="sub" data-k="dy" data-d="-5">−</button><input id="ps_dy" type="number" step="5"><button class="sub" data-k="dy" data-d="5">＋</button></div>
+  <div class="r"><label for="ps_df" title="前脚を元の幅から内へ">足を内へ（前）mm</label><button class="sub" data-k="df" data-d="-5">−</button><input id="ps_df" type="number" step="5"><button class="sub" data-k="df" data-d="5">＋</button></div>
+  <div class="r"><label for="ps_sy" title="4 本いっしょに横へ（＋で左）">足を横へ mm（＋左）</label><button class="sub" data-k="sy" data-d="-5">−</button><input id="ps_sy" type="number" step="5"><button class="sub" data-k="sy" data-d="5">＋</button></div>
+  <div class="r"><label for="ps_lift" title="足を上げる高さ。足踏み中に変えると、4 本とも着いた瞬間に入れ替わる。最大 35 mm（1 秒 6 回で作れる上限）。膝の速さは 25 mm で 68 %・30 で 81 %・35 で約 94 %。版を押すと版の値へ戻る">足上げ mm</label><button class="sub" data-k="lift" data-d="-5">−</button><input id="ps_lift" type="number" step="5"><button class="sub" data-k="lift" data-d="5">＋</button></div>
+  <div class="r"><label for="ps_spd" title="操縦の速さの倍率。1 ＝ 今の実機の上限（前 0.25・後ろ 0.15・横 0.15 m/s・旋回 0.4 rad/s）、最大 1.5（モデルで転ばなかった上限）。1 歩が倍率のぶん大きくなる。版を押すと 1 へ戻る">速さの倍率</label><button class="sub" data-k="spd" data-d="-0.25">−</button><input id="ps_spd" type="number" step="0.25"><button class="sub" data-k="spd" data-d="0.25">＋</button></div>
+</div>
+<div class="panel" id="tune" title="向きの確かめ（tune_plan.json）。トロットで足踏みしてから押す。押すたびに 前 → 後ろ → 左 → 右 → 左旋回 → 右旋回（あいだに 1 秒足踏み）。トロットを押し直すと始めから">
+  <button id="tune_next" disabled>次の項目へ</button>
+  <div id="tune_cur">—</div>
+</div>
+<div class="panel" id="push">
+  <label id="balw" title="IMU と関節から体の速さを推定し、Convex MPC で足の力を決め、流された方へ足を置く（強く押されたら踏み出す）"><input type="checkbox" id="bal" checked> 立て直す（IMU・MPC）</label>
+  <svg id="pad" width="228" height="228" viewBox="-114 -114 228 228" aria-label="押す（上がロボットの前。中心からの向き = 押す向き、長さ = 強さ）">
+    <circle r="100" fill="#fdf3f4" stroke="#d9a0a9"/>
+    <g fill="none" stroke="#ecc9cf"><circle r="33.3"/><circle r="66.7"/><path d="M0-100V100M-100 0H100"/></g>
+    <text x="3" y="-36">100</text><text x="3" y="-69">200</text><text x="3" y="-102" style="display:none">300</text>
+    <g font-weight="600"><text y="-104" text-anchor="middle" style="font-size:12px;fill:#5c6672">前</text><text y="113" text-anchor="middle" style="font-size:12px;fill:#5c6672">後ろ</text>
+    <text x="-111" y="4" style="font-size:12px;fill:#5c6672">左</text><text x="102" y="4" style="font-size:12px;fill:#5c6672">右</text></g>
+    <path d="M0-9L7 7L0 3L-7 7Z" fill="#5c6672"/>
+    <line id="pl1" stroke="#c8102e" stroke-width="4" stroke-linecap="round"/><circle id="pk" r="6" fill="#c8102e"/>
+    <text id="pt" x="-108" y="-100" style="font-size:13px;fill:#c8102e;font-weight:600"></text>
+  </svg>
+  <table><tbody id="pl"></tbody></table>
+</div>
+<div class="panel" id="num">
+  <div id="st">つないでいます</div>
+  <table><thead><tr><th>電流 A（上限 7.4）</th><th>ボディ</th><th>股</th><th>膝</th></tr></thead><tbody id="iq"></tbody></table>
+  <table style="margin-top:8px" title="キャリブレーションで出した原点の直し（設計のストッパーの角 − 当たった角）。出すまでは —"><thead><tr><th>原点の直し °</th><th>ボディ</th><th>股</th><th>膝</th></tr></thead><tbody id="cz"></tbody></table>
+  <div class="foot"><span id="z"></span><span id="x"></span></div>
+</div>
+</div>
+<div class="panel" id="bat" title="電源の電圧（ラズパイの INA226。実機につないでいる間、1 秒に 2 回読む）。1 セルあたり ＝ 電圧 ÷ セルの数（6）。1 セルあたり 3.5 V を切ると赤くなる（出すだけ。止めない）">
+  <div class="r"><span>電源</span><b id="bv">— V</b></div>
+  <div id="bc">実機につなぐと出ます</div>
+</div>
+<div class="panel" id="drive">
+  <div class="pads">
+    <svg id="joy" width="176" height="176" viewBox="-88 -88 176 176">
+      <circle r="80" fill="#eef2f7" stroke="#b5bdc7"/><path d="M0-80V80M-80 0H80" stroke="#d3d9e0"/>
+      <g fill="#8a95a2" font-size="12" text-anchor="middle"><text y="-64">前</text><text y="74">後ろ</text><text x="-64" y="4">左</text><text x="66" y="4">右</text></g>
+      <circle id="jr" r="7" fill="none" stroke="#e07a1f" stroke-width="3"/>
+      <path id="jl" stroke="#2f6fd0" stroke-width="4" stroke-linecap="round"/><circle id="jk" r="20" fill="#2f6fd0"/>
+    </svg>
+    <div class="side">
+      <table><thead><tr><th></th><th style="color:#2f6fd0">指令</th><th style="color:#c46410">実際</th></tr></thead><tbody id="vt"></tbody></table>
+      <label title="つまみから手を離しても、その速さで歩き続ける"><input type="checkbox" id="keep">離しても保つ</label>
+      <button id="stop" class="sub">止まる</button>
+    </div>
+  </div>
+  <svg id="turn" width="342" height="56" viewBox="-171 -28 342 56" style="margin-top:10px">
+    <rect x="-168" y="-20" width="336" height="40" rx="20" fill="#eef2f7" stroke="#b5bdc7"/><path d="M0-20V20" stroke="#d3d9e0"/>
+    <g fill="#8a95a2" font-size="12"><text x="-154" y="4">↺ 左に旋回</text><text x="154" y="4" text-anchor="end">右に旋回 ↻</text></g>
+    <circle id="tr" r="7" fill="none" stroke="#e07a1f" stroke-width="3"/><circle id="tk" r="20" fill="#2f6fd0"/>
+  </svg>
+  <div class="keys" id="keys">W A S D 並進　Q E 旋回　スペース 止まる</div>
+</div>
+<div class="panel" id="par"><div id="head" title="この PC・ラズパイ：シミュレーションのロボットを動かす（頭をどこで計算するかの違い。CAN には触れない）。実機：ラズパイの受け口につないで、本物のロボットを動かす（つないだだけでは何も送らない。動くのは、左のボタンを押したときだけ）">
+  <div class="seg"><span>頭</span><button id="h_pc">この PC</button><button id="h_pi">ラズパイ</button><button id="h_hw">実機</button></div><div id="hst"></div></div></div>
+<script>
+'use strict';
+let F = null;
+const $ = (i) => document.getElementById(i);
+const LN = ['右前', '左前', '左後ろ', '右後ろ'];
+$('iq').innerHTML = LN.map((n) => `<tr><th>${n}</th><td></td><td></td><td></td></tr>`).join('');
+const cells = [...document.querySelectorAll('#iq td')];
+$('cz').innerHTML = LN.map((n) => `<tr><th>${n}</th><td>—</td><td>—</td><td>—</td></tr>`).join('');
+const czCells = [...document.querySelectorAll('#cz td')];
+const PAR = [['imax', '電流の上限 A', 0.1, '', 'モーターの電流の上限。実機の記録では 6.7〜6.8 A で張り付いた'], ['mass', '重さ kg', 0.1, '', '全身。差は胴体に足す'], ['kt', 'Kt N·m/A', 0.001, '', '12 軸の平均。回したときの電圧から出した値（はかりで測ったモーター 5 番は 0.276）'],
+  ['eta', '効率', 0.01, '仮', '減速機の効率'], ['mu', '足の摩擦', 0.05, '仮', '足と床の摩擦係数'], ['comx', '重心 前へ mm', 1, '仮', 'この PC のシミュレーションの機体の重心を、設計の重心から前へずらす量（重心キャリブレーションを試すため）'], ['comy', '重心 左へ mm', 1, '仮', '同じく左へずらす量。−12 ＝ 右へ 12 mm（実機の記録に合う向き）'], ['kp', 'Kp', 0.5, '', 'モーター軸 N·m/rad'], ['kd', 'Kd', 0.01, '', 'モーター軸 N·m·s/rad']];
+const DEF = /*DEF*/{}, pin = {};
+const DANCE = /*DANCE*/[];
+function danceBtn(c, one) {
+  const b = document.createElement('button');
+  b.id = c.k; b.disabled = true; b.title = c.tip; b.appendChild(document.createElement('b')).textContent = c.n;
+  b.appendChild(document.createTextNode(!one && c.name.length > 6 ? c.name.replace(/^(.+?[を・])/, '$1\n') : c.name));
+  b.onclick = () => { b.blur(); const v = +$('dance_lead').value; post('/cmd', { do: c.k, lead: isFinite(v) ? Math.max(0, Math.min(10, v)) : 3 }); };
+  return b;
+}
+const SHOW0 = document.querySelector('#dance .showrow');
+for (let i = 0; i < DANCE.length; i += 3) {
+  const row = document.createElement('div');
+  for (let j = i; j < i + 3; j++) { if (DANCE[j]) row.appendChild(danceBtn(DANCE[j], false)); else row.appendChild(document.createElement('span')).className = 'gap'; }
+  $('dance').insertBefore(row, SHOW0);
+}
+$('dance_stop').onclick = () => { $('dance_stop').blur(); fetch('/cmd', { method: 'POST', body: JSON.stringify({ do: 'stop' }) }).catch(() => {}); };
+const RISE3 = ['now', 'keep', 'back'];
+const post = (path, q) => fetch(path, { method: 'POST', body: JSON.stringify(q) }).catch(() => {});
+for (const [k, name, step, tag, tip] of PAR) {
+  const r = document.createElement('div');
+  r.className = 'r'; r.title = tip;
+  r.innerHTML = `<label for="p_${k}">${name}${tag ? `<i>${tag}</i>` : ''}</label><input id="p_${k}" type="number" step="${step}">`;
+  $('par').appendChild(r);
+  const e = pin[k] = r.lastChild;
+  e.onchange = () => { if (e.value !== '' && isFinite(e.value)) post('/param', { k, v: +e.value }); };
+  e.onkeydown = (ev) => { if (ev.key === 'Enter') e.blur(); };
+}
+const rb = document.createElement('button');
+rb.className = 'sub'; rb.textContent = '元の値';
+rb.onclick = () => post('/param', { k: '*' });
+$('par').appendChild(rb);
+function connect() {
+  const es = new EventSource('/stream');
+  es.onmessage = (e) => {
+    F = JSON.parse(e.data);
+    $('st').textContent = F.s + (F.cc && F.cc.how === 'bisect' && (F.mode === 'hold' || F.mode === 'off') ? `（重心キャリブレーション（論文の二分探索）の結果・以後どの版もこの足の位置で歩く：足を前へ ${F.cc.dx} mm・横へ ${F.cc.sy} mm。対角で立つ線の答え：左前と右後で立つ線 ${F.cc.xA} mm・右前と左後で立つ線 ${F.cc.xB} mm（始めの位置から前へ）。上げた回数 ${F.cc.n}）` : F.cc && (F.mode === 'hold' || F.mode === 'off') ? `（${F.cc.x2 ? '倍速' : ''}重心キャリブレーションの結果・以後どの版もこの足の位置で歩く：足を前へ ${F.cc.dx} mm・横へ ${F.cc.sy} mm。段 1 だけなら ${F.cc.dx1}・${F.cc.sy1}。対角 ${F.cc.n} 回${F.cc.ok ? '' : F.cc.halt ? '・途中で止めた' : '・★収まりませんでした（回数の上限まで試しても、倒れの平均が幅に入らなかった）'}${F.cc.mA == null ? '' : `・最後の倒れの平均（山）：右前と左後を上げた時 ${F.cc.mA}°（${F.cc.pkA}°）`}${F.cc.mB == null ? '' : `・左前と右後を上げた時 ${F.cc.mB}°（${F.cc.pkB}°）`}）` : '');
+    $('z').textContent = `高さ ${F.z} mm　傾き ${F.tilt.toFixed(1)}°`;
+    $('x').textContent = `実時間 ×${F.x.toFixed(2)}`;
+    for (const k in pin) {
+      if (document.activeElement !== pin[k]) pin[k].value = F.par[k];
+      pin[k].className = F.par[k] !== DEF[k] ? 'ch' : '';
+    }
+    for (const k of RISE3) $('stand_' + k).disabled = !F.can.stand;
+    $('sit').disabled = !F.can.sit;
+    $('cal').disabled = !(F.can.cal || F.can.calstop || F.can.calgo);
+    $('cal').textContent = F.mode !== 'cal' ? 'キャリブレーション' : F.calp === 'lift' ? '持ち上げた（始める）' : F.calp === 'down' ? '床に下ろした（切る）' : '止める（戻して切る）';
+    czCells.forEach((c, i) => { c.textContent = F.cal ? (F.cal[i] >= 0 ? '+' : '') + F.cal[i].toFixed(1) : '—'; });
+    $('comcal').disabled = !F.can.comcal; $('diag').disabled = !F.can.diag; $('guard').disabled = !F.can.guard; $('trotx2').disabled = !F.can.trotx2; $('comcalx2').disabled = !F.can.comcalx2;
+    for (const k of SHOWS) $(k).disabled = !F.can[k];
+    const dn = /^いろんな動き (\d+)：/.exec(F.s || '');
+    for (const c of DANCE) { $(c.k).disabled = !F.can[c.k]; $(c.k).classList.toggle('run', !!dn && +dn[1] === c.n); }
+    $('dance_stop').disabled = !F.can.stop;
+    $('trot1').disabled = !F.can.trot1; $('trot2').disabled = !F.can.trot2; $('trot3').disabled = !F.can.trot3; $('trot4').disabled = !F.can.trot4; $('trot5').disabled = !F.can.trot5; $('trot6').disabled = !F.can.trot6; $('trot7').disabled = !F.can.trot7; $('trot8').disabled = !F.can.trot8; $('trot9').disabled = !F.can.trot9; $('trot10').disabled = !F.can.trot10; $('trot11').disabled = !F.can.trot11; $('trot12').disabled = !F.can.trot12; $('trot13').disabled = !F.can.trot13; $('trot14').disabled = !F.can.trot14; $('trot15').disabled = !F.can.trot15; $('trot16').disabled = !F.can.trot16; $('trot17').disabled = !F.can.trot17; $('trot18').disabled = !F.can.trot18; $('trot19').disabled = !F.can.trot19; $('trot20').disabled = !F.can.trot20; $('trot21').disabled = !F.can.trot21; $('trot22').disabled = !F.can.trot22; $('trot23').disabled = !F.can.trot23; $('trot24').disabled = !F.can.trot24; $('trot25').disabled = !F.can.trot25; $('trot26').disabled = !F.can.trot26; $('trot27').disabled = !F.can.trot27; $('trot28').disabled = !F.can.trot28; $('mpctrot').disabled = !F.can.mpctrot; $('comcalb').disabled = !F.can.comcalb;
+    $('stop').disabled = !F.can.stop;
+    posePanel(); tunePanel();
+    panel();
+    pushPanel();
+    $('home').disabled = !F.can.home;
+    const h = F.head;
+    for (const w of ['pc', 'pi', 'hw']) { $('h_' + w).classList.toggle('on', h.where === w); $('h_' + w).disabled = h.link === 'connecting'; }
+    const hw = F.hw;
+    $('estop').disabled = !F.can.estop; $('clear').disabled = !F.can.clear; $('saveref').disabled = !F.can.saveref;
+    let ht = h.link !== 'ok' ? h.msg : h.where === 'pi' ? `ラズパイの計算 ${h.pi_ms.toFixed(1)} ms・往復 ${h.rtt_ms.toFixed(0)} ms` : '';
+    if (hw && h.link === 'ok') {
+      ht = `${hw.sim ? 'シミュレーションの実機役' : '実機'}：基板 ${hw.alive.filter(Boolean).length} / 12・${hw.armed ? '通電中' : '通電していません'}・送った ${hw.tx} 本`;
+      if (hw.therm != null) ht += `・熱 最大 ${hw.therm} %`;
+      ht += `\n原点：${{ cal: 'ストッパーで出した', ref: '起動時姿勢の記録から' + (hw.ref && hw.ref.dev != null ? `（ずれ ${hw.ref.dev.toFixed(1)}°）` : ''), none: 'なし（絵は伏せと仮に置いた角）' }[hw.origin]}`;
+      ht += `\n起動時姿勢の記録：${hw.ref ? hw.ref.when : 'なし'}`;
+      if (hw.ref_note) ht += '\n' + hw.ref_note;
+      if (hw.note) ht += '\n' + hw.note;
+      if (hw.rec) ht += '\n記録：' + hw.rec + (h.rec_pc === hw.rec ? '（PC に届いた・Pi の電源を切ってよい）' : hw.rec.endsWith('.npz') ? '（PC へ写しています）' : '');
+      if (hw.unchecked.length) ht += `\n向きを実機でまだ確かめていない脚：${hw.unchecked.join('・')}`;
+    }
+    $('hst').textContent = ht;
+    const on = !!(hw && h.link === 'ok'), bv = on && hw.vbat != null ? hw.vbat : null, cell = bv == null ? 0 : bv / hw.cells;
+    $('bat').className = 'panel' + (!on ? ' off' : bv == null ? ' bad' : hw.vlow ? ' low' : '');
+    $('bv').textContent = bv == null ? '— V' : bv.toFixed(2) + ' V';
+    $('bc').textContent = !on ? '実機につなぐと出ます' : bv == null ? '読めません（INA226）' : hw.vlow ? `電池が減っています　1 セル ${cell.toFixed(2)} V` : `1 セル ${cell.toFixed(2)} V（${hw.cells} セル）`;
+    $('hst').className = h.link === 'error' || (hw && /できません|起き上がれません|途切れ|遮断|切れた|止めました|起動し直|外れ|読めません|やめました|ませんでした|遅れています|熱の見積もり/.test(hw.note)) ? 'err' : '';
+    F.iq.forEach((v, i) => {
+      const dead = hw && !hw.alive[i], trip = hw && hw.trip[i];
+      cells[i].textContent = dead ? '×' : trip ? '遮断' : v.toFixed(1); cells[i].style.color = v >= 7.3 || dead || trip ? '#c8102e' : '';
+    });
+  };
+  es.onerror = () => { $('st').textContent = 'サーバーが止まっています'; $('cal').disabled = $('saveref').disabled = $('sit').disabled = $('stand_now').disabled = $('stand_keep').disabled = $('stand_back').disabled = $('home').disabled = $('trot1').disabled = $('trot2').disabled = $('trot3').disabled = $('trot4').disabled = $('trot5').disabled = $('trot6').disabled = $('trot7').disabled = $('trot8').disabled = $('trot9').disabled = $('trot10').disabled = $('trot11').disabled = $('trot12').disabled = $('trot13').disabled = $('trot14').disabled = $('trot15').disabled = $('trot16').disabled = $('trot17').disabled = $('trot18').disabled = $('trot19').disabled = $('trot20').disabled = $('trot21').disabled = $('trot22').disabled = $('trot23').disabled = $('trot24').disabled = $('trot25').disabled = $('trot26').disabled = $('trot27').disabled = $('trot28').disabled = $('mpctrot').disabled = $('comcalb').disabled = $('comcal').disabled = $('comcalx2').disabled = $('trotx2').disabled = $('diag').disabled = $('stop').disabled = $('estop').disabled = $('clear').disabled = true; for (const c of DANCE) $(c.k).disabled = true; for (const k of SHOWS) $(k).disabled = true; $('dance_stop').disabled = true; };
+}
+for (const w of ['pc', 'pi', 'hw']) $('h_' + w).onclick = () => { $('h_' + w).blur(); post('/brain', { where: w }); };
+for (const k of RISE3)
+  $('stand_' + k).onclick = async () => { $('stand_' + k).blur(); await post('/rise', { kind: k }); post('/cmd', { do: 'stand' }); };
+const SHOWS = ['show_twist', 'show_circle', 'show_bow', 'show_wiggle', 'show_paw', 'show_dance'];
+for (const k of SHOWS) $(k).onclick = () => { $(k).blur(); const v = +$('dance_lead').value; post('/cmd', { do: k, lead: isFinite(v) ? Math.max(0, Math.min(10, v)) : 3 }); };
+for (const k of ['sit', 'trot1', 'trot2', 'trot3', 'trot4', 'trot5', 'trot6', 'trot7', 'trot8', 'trot9', 'trot10', 'trot11', 'trot12', 'trot13', 'trot14', 'trot15', 'trot16', 'trot17', 'trot18', 'trot19', 'trot20', 'trot21', 'trot22', 'trot23', 'trot24', 'trot25', 'trot26', 'trot27', 'trot28', 'mpctrot', 'comcalb', 'guard', 'comcal', 'diag', 'trotx2', 'comcalx2', 'stop', 'home', 'estop', 'clear', 'saveref'])
+  $(k).onclick = () => { $(k).blur(); post('/cmd', { do: k }); };
+$('cal').onclick = () => { $('cal').blur(); if (F) post('/cmd', { do: F.mode !== 'cal' ? 'cal' : F.can.calgo ? 'calgo' : 'calstop' }); };
+
+const PMAX = 300, pushPad = $('pad');
+function padAt(ev) {
+  const b = pushPad.getBoundingClientRect(), k = 228 / b.width;
+  let x = (ev.clientX - b.left) * k - 114, y = (ev.clientY - b.top) * k - 114;
+  const r = Math.hypot(x, y), s = Math.min(1, 100 / Math.max(r, 1e-6));
+  x *= s; y *= s;
+  return { x, y, n: Math.round(Math.min(r, 100) / 100 * PMAX / 5) * 5, rel: Math.atan2(-x, -y) };
+}
+function padShow(p) {
+  $('pl1').setAttribute('x2', p ? p.x : 0); $('pl1').setAttribute('y2', p ? p.y : 0);
+  $('pk').setAttribute('cx', p ? p.x : 0); $('pk').setAttribute('cy', p ? p.y : 0); $('pk').style.display = p ? '' : 'none';
+  $('pt').textContent = p && p.n ? p.n + ' N' : '';
+}
+pushPad.onpointermove = (ev) => { if (F && F.can.push) padShow(padAt(ev)); };
+pushPad.onpointerleave = () => padShow(null);
+pushPad.onpointerdown = (ev) => {
+  if (!F || !F.can.push) return;
+  const p = padAt(ev);
+  if (p.n >= 5) post('/push', { rel: p.rel, n: p.n });
+};
+padShow(null);
+$('bal').onchange = () => { $('bal').blur(); post('/balance', { on: $('bal').checked }); };
+const ps = { h: $('ps_h'), dx: $('ps_dx'), dy: $('ps_dy'), df: $('ps_df'), sy: $('ps_sy'), lift: $('ps_lift'), spd: $('ps_spd') };
+function poseSend() {
+  if (!F || !F.pose) return;
+  const v = {};
+  for (const k in ps) v[k] = ps[k].value !== '' && isFinite(ps[k].value) ? +ps[k].value : F.pose[k];
+  post('/pose', v);
+}
+for (const k in ps) { ps[k].onchange = poseSend; ps[k].onkeydown = (ev) => { if (ev.key === 'Enter') ps[k].blur(); }; }
+const psBtn = [...document.querySelectorAll('#pose button')];
+for (const b of psBtn) b.onclick = () => {
+  b.blur();
+  if (!F || !F.pose) return;
+  const k = b.dataset.k, lim = F.pose[k + '_lim'];
+  if (!lim) return;
+  ps[k].value = Math.round(Math.max(lim[0], Math.min(lim[1], F.pose[k] + (+b.dataset.d))) * 100) / 100;
+  poseSend();
+};
+$('tune_next').onclick = () => { $('tune_next').blur(); post('/tune', {}); };
+function tunePanel() {
+  const T = F.head && F.head.tune, b = $('tune_next');
+  if (!T) return;
+  b.classList.toggle('done', T.done);
+  b.textContent = T.done ? '全部終わり（伏せてください）' : `次の項目へ（${T.i + 1} / ${T.n}）`;
+  b.disabled = T.done || !F.pose || F.head.where === 'pi' || F.mode !== 'trot';
+  const c = T.cur, m = (v) => String(v).replace('-', '−');
+  $('tune_cur').textContent = !c ? 'いま：版のまま' : c.h == null ? `いま ${T.i} / ${T.n}：${c.why || ''}` : `いま ${T.i} / ${T.n}：${c.why || ''}（後ろ内へ ${c.rear}・前内へ ${c.front}・横 ${m(c.sy)}・前へ ${m(c.dx)}・高さ ${c.h}${c.lift ? '・足上げ ' + c.lift : ''}${c.spd ? '・倍率 ' + c.spd : ''}${c.gff != null ? '・補償 ' + c.gff + ' %' : ''}${c.kp != null ? '・Kp ' + c.kp : ''}）`;
+  if (T.n && !T.done && T.i < T.n) $('tune_cur').textContent += ` → 次：${T.next || ''}`;
+}
+function posePanel() {
+  const P = F.pose, ok = !!P && F.head.where !== 'pi';
+  for (const k in ps) {
+    if (document.activeElement !== ps[k]) ps[k].value = P ? P[k] : '';
+    ps[k].disabled = !ok;
+    if (P && P[k + '_lim']) { ps[k].min = P[k + '_lim'][0]; ps[k].max = P[k + '_lim'][1]; }
+  }
+  for (const b of psBtn) b.disabled = !ok;
+}
+function pushPanel() {
+  if (document.activeElement !== $('bal')) $('bal').checked = F.bal;
+  pushPad.classList.toggle('off', !F.can.push);
+  const col = { '転んだ': '#c8102e', '崩れた': '#c8102e', '耐えた': '#1a7f37' };
+  $('pl').innerHTML = F.log.map((r) => `<tr><td>${r.a}</td><td>${r.w}へ</td><td>${r.n} N</td><td style="color:${col[r.r] || '#5c6672'}">${r.r === '耐えた' ? '耐えた ' + r.t.toFixed(0) + '°' : r.r}</td></tr>`).join('');
+}
+
+const VMAX = /*VMAX*/{};
+const stick = { x: 0, y: 0, w: 0 }, keys = new Set();
+const KEY = { KeyW: ['y', 1], ArrowUp: ['y', 1], KeyS: ['y', -1], ArrowDown: ['y', -1], KeyD: ['x', 1], ArrowRight: ['x', 1], KeyA: ['x', -1], ArrowLeft: ['x', -1], KeyQ: ['w', 1], KeyE: ['w', -1] };
+$('vt').innerHTML = ['前後 m/s', '左右 m/s', '旋回 rad/s'].map((n) => `<tr><th>${n}</th><td></td><td></td></tr>`).join('');
+const vc = [...document.querySelectorAll('#vt td')];
+const clamp = (v) => Math.max(-1, Math.min(1, v));
+function cmdNow() {
+  const c = { ...stick };
+  for (const k of keys) c[KEY[k][0]] += KEY[k][1];
+  const r = Math.max(1, Math.hypot(c.x, c.y));
+  return { x: c.x / r, y: c.y / r, w: clamp(c.w) };
+}
+const toVel = (c) => ({ vx: c.y * (c.y >= 0 ? VMAX.fwd : VMAX.back), vy: -c.x * VMAX.side, wz: c.w * VMAX.turn });
+let sent = '';
+function send(force) {
+  if (!F || F.mode !== 'trot') return;
+  const v = toVel(cmdNow()), s = JSON.stringify(v), moving = v.vx || v.vy || v.wz;
+  if (force || moving || s !== sent) post('/vel', v);
+  sent = s;
+}
+setInterval(send, 100);
+function knobs() {
+  const c = cmdNow();
+  $('jk').setAttribute('cx', c.x * 60); $('jk').setAttribute('cy', -c.y * 60);
+  $('jl').setAttribute('d', `M0 0L${c.x * 60} ${-c.y * 60}`);
+  $('tk').setAttribute('cx', -c.w * 146);
+}
+function release() { if (!$('keep').checked) { stick.x = stick.y = stick.w = 0; } knobs(); send(true); }
+function zero() { stick.x = stick.y = stick.w = 0; keys.clear(); knobs(); }
+function pad(id, move) {
+  const e = $(id);
+  let on = false;
+  const at = (ev) => { const b = e.getBoundingClientRect(); move(ev.clientX - b.left - b.width / 2, ev.clientY - b.top - b.height / 2); knobs(); };
+  e.onpointerdown = (ev) => { on = true; e.setPointerCapture(ev.pointerId); at(ev); send(true); };
+  e.onpointermove = (ev) => { if (on) at(ev); };
+  e.onpointerup = e.onpointercancel = () => { if (on) { on = false; release(); } };
+}
+pad('joy', (x, y) => { const r = Math.max(60, Math.hypot(x, y)); stick.x = x / r; stick.y = -y / r; });
+pad('turn', (x) => { stick.w = clamp(-x / 146); if (Math.abs(stick.w) < 0.06) stick.w = 0; });
+$('keep').onchange = () => { $('keep').blur(); if (!$('keep').checked) release(); };
+const typing = (e) => e.target.tagName === 'INPUT' && e.target.type === 'number';
+addEventListener('keydown', (e) => {
+  if (typing(e) || e.ctrlKey || e.altKey || e.metaKey || !F) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) post('/cmd', { do: F.hw ? 'estop' : F.mode === 'trot' ? 'stop' : 'trot' }); return; }
+  if (!KEY[e.code]) return;
+  e.preventDefault();
+  if (!keys.has(e.code)) { keys.add(e.code); knobs(); send(true); }
+});
+addEventListener('keyup', (e) => { if (keys.delete(e.code)) { knobs(); send(true); } });
+addEventListener('blur', () => { keys.clear(); if (!$('keep').checked) zero(); knobs(); send(true); });
+let shown = false;
+function panel() {
+  const on = F.mode === 'trot' || F.mode === 'tstop';
+  if (on !== shown) {
+    shown = on; $('drive').classList.toggle('on', on);
+    zero();
+    if (on) { $('keep').checked = false; chase(); }
+  }
+  if (F.mode === 'tstop' && (stick.x || stick.y || stick.w)) zero();
+  if (!on) return;
+  for (let i = 0; i < 3; i++) { vc[i * 2].textContent = (F.cmd[i] || 0).toFixed(2); vc[i * 2 + 1].textContent = F.hw ? '—' : F.meas[i].toFixed(2); }
+  $('keys').textContent = 'W A S D 並進　Q E 旋回　スペース ' + (F.hw ? '非常停止' : '止まる');
+  const m = F.meas, jx = -m[1] / VMAX.side * 60, jy = -m[0] / (m[0] >= 0 ? VMAX.fwd : VMAX.back) * 60, q = Math.max(1, Math.hypot(jx, jy) / 78);
+  $('jr').setAttribute('cx', jx / q); $('jr').setAttribute('cy', jy / q);
+  $('tr').setAttribute('cx', clamp(-m[2] / VMAX.turn) * 146);
+}
+
+const cv = $('c');
+const gl = cv.getContext('webgl2', { antialias: true, alpha: false, stencil: true, preserveDrawingBuffer: true });
+const CAM0 = { az: 0.62, el: 0.26, dist: 1.55, t: [0.02, 0, 0.2] };
+const cam = { ...CAM0, t: [...CAM0.t] };
+const fol = { x: 0, y: 0, yaw: 0, on: false, go: null };
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const yawNow = () => { const [w, x, y, z] = F.p.slice(3, 7); return Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)); };
+function chase() { fol.on = true; fol.go = { daz: wrap(yawNow() + Math.PI + 0.28 - cam.az), del: 0.42 - cam.el, dd: 1.9 - cam.dist, t: performance.now() }; }
+let lastT = 0, lastMode = '';
+function follow(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (F.mode === 'off' && lastMode !== 'off' && lastMode) { Object.assign(cam, CAM0, { t: [...CAM0.t] }); Object.assign(fol, { x: 0, y: 0, yaw: 0, on: false, go: null }); }
+  lastMode = F.mode;
+  const k = 1 - Math.exp(-dt / 0.15), dx = (F.p[0] - fol.x) * k, dy = (F.p[1] - fol.y) * k;
+  if (F.mode !== 'off') { fol.x += dx; fol.y += dy; cam.t[0] += dx; cam.t[1] += dy; }
+  const yw = wrap(yawNow() - fol.yaw) * (1 - Math.exp(-dt / 0.3));
+  fol.yaw += yw;
+  if (fol.on) cam.az += yw;
+  if (fol.go) {
+    const s = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * u * (10 - 15 * u + 6 * u * u); };
+    const a = s((now - dt * 1000 - fol.go.t) / 900), b = s((now - fol.go.t) / 900);
+    cam.az += fol.go.daz * (b - a); cam.el += fol.go.del * (b - a); cam.dist += fol.go.dd * (b - a);
+    if (b >= 1) fol.go = null;
+  }
+}
+const BG = [0.875, 0.89, 0.91];
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const o = gl.createShader(k);
+    gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s);
+    gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    gl.attachShader(p, o);
+  }
+  gl.linkProgram(p);
+  const u = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+    const n = gl.getActiveUniform(p, i).name;
+    u[n] = gl.getUniformLocation(p, n);
+  }
+  return { p, u };
+}
+const L = norm([0.35, 0.25, 1]);
+const solid = prog(`layout(location=0) in vec3 p;layout(location=1) in vec3 n;uniform mat4 M,VP;out vec3 wn,wp;
+  void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;wn=mat3(M)*n;gl_Position=VP*w;}`,
+  `in vec3 wn,wp;uniform vec3 col,eye,L;out vec4 o;
+  void main(){vec3 n=normalize(wn),v=normalize(eye-wp);if(dot(n,v)<0.)n=-n;
+  float d=max(dot(n,L),0.),h=.5+.5*n.z,f=max(dot(n,normalize(v*.7+vec3(0,0,.3))),0.);
+  float s=pow(max(dot(n,normalize(L+v)),0.),40.)*.18;
+  o=vec4(pow(col*(.26+.30*h+.45*d+.16*f)+s,vec3(.9)),1.);}`);
+const shade = prog(`layout(location=0) in vec3 p;uniform mat4 M,VP;uniform vec3 L;
+  void main(){vec3 w=(M*vec4(p,1.)).xyz;w-=L*(w.z/L.z);w.z=.0006;gl_Position=VP*vec4(w,1.);}`,
+  `out vec4 o;void main(){o=vec4(.10,.13,.17,.26);}`);
+const floor = prog(`layout(location=0) in vec2 p;uniform mat4 VP;uniform vec2 ce;out vec2 w;void main(){w=p*7.+ce;gl_Position=VP*vec4(w,0.,1.);}`,
+  `in vec2 w;uniform vec3 bg;uniform vec2 ce;out vec4 o;
+  float g(float k){vec2 a=abs(fract(w/k-.5)-.5)/fwidth(w/k);return 1.-min(min(a.x,a.y),1.);}
+  void main(){vec3 c=vec3(.93,.94,.95)-g(.1)*.05-g(.5)*.09;o=vec4(mix(c,bg,smoothstep(1.2,5.,length(w-ce))),1.);}`);
+const flat = prog(`layout(location=0) in vec2 p;uniform mat4 VP;uniform float z;void main(){gl_Position=VP*vec4(p,z,1.);}`, `uniform vec4 col;out vec4 o;void main(){o=col;}`);
+const avao = gl.createVertexArray(), abuf = gl.createBuffer();
+gl.bindVertexArray(avao); gl.bindBuffer(gl.ARRAY_BUFFER, abuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+function arrows() {
+  const [vx, vy, wz] = F.cmd, v = Math.hypot(vx, vy), yaw = yawNow(), out = [];
+  const P = (r, a) => [F.p[0] + r * Math.cos(yaw + a), F.p[1] + r * Math.sin(yaw + a)];
+  const tri = (...q) => q.forEach((p) => out.push(...p)), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+  if (v > 0.02) {
+    const a = Math.atan2(vy, vx), r0 = 0.06, r1 = r0 + v * 1.0, s = (r, h) => { const p = P(r, a); return [p[0] - h * Math.sin(yaw + a), p[1] + h * Math.cos(yaw + a)]; };
+    quad(s(r0, 0.016), s(r0, -0.016), s(r1, -0.016), s(r1, 0.016)); tri(s(r1, 0.05), s(r1, -0.05), s(r1 + 0.09, 0));
+  }
+  if (Math.abs(wz) > 0.03) {
+    const g = Math.sign(wz), A = wz / VMAX.turn * 1.0, n = 24;
+    for (let i = 0; i < n; i++) { const a = A * i / n, b = A * (i + 1) / n; quad(P(0.335, a), P(0.365, a), P(0.365, b), P(0.335, b)); }
+    tri(P(0.30, A), P(0.40, A), P(0.35, A + g * 0.24));
+  }
+  return new Float32Array(out);
+}
+let rows = [], vao = null;
+const fvao = gl.createVertexArray();
+gl.bindVertexArray(fvao);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+function norm(a) { const l = Math.hypot(...a); return a.map((x) => x / l); }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function axes() {
+  const ce = Math.cos(cam.el), f = [-ce * Math.cos(cam.az), -ce * Math.sin(cam.az), -Math.sin(cam.el)];
+  const r = norm(cross(f, [0, 0, 1])), u = cross(r, f);
+  return { f, r, u, eye: cam.t.map((x, i) => x - f[i] * cam.dist) };
+}
+function viewProj(a) {
+  const w = cv.width / cv.height, n = 0.02, fr = 30, h = 1 / Math.tan(0.36);
+  const d = (v) => -(v[0] * a.eye[0] + v[1] * a.eye[1] + v[2] * a.eye[2]);
+  const V = [a.r[0], a.u[0], -a.f[0], 0, a.r[1], a.u[1], -a.f[1], 0, a.r[2], a.u[2], -a.f[2], 0, d(a.r), d(a.u), -d(a.f), 1];
+  const P = [h / w, 0, 0, 0, 0, h, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0];
+  const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += P[k * 4 + j] * V[i * 4 + k];
+  return o;
+}
+function pose(b) {
+  const q = F.p, i = b * 7, [w, x, y, z] = q.slice(i + 3, i + 7);
+  return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0,
+    2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0,
+    2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, q[i], q[i + 1], q[i + 2], 1]);
+}
+const COL = { dark: [0.17, 0.175, 0.185], light: [0.87, 0.85, 0.80] };
+function draw() {
+  requestAnimationFrame(draw);
+  const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  if (F) follow(performance.now());
+  const a = axes(), VP = viewProj(a);
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(...BG, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(floor.p); gl.uniformMatrix4fv(floor.u.VP, false, VP); gl.uniform3fv(floor.u.bg, BG); gl.uniform2f(floor.u.ce, cam.t[0], cam.t[1]);
+  gl.bindVertexArray(fvao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (!F || !vao) return;
+  const M = []; for (let b = 0; b < F.p.length / 7; b++) M.push(pose(b));
+  gl.bindVertexArray(vao);
+  gl.useProgram(shade.p); gl.uniformMatrix4fv(shade.u.VP, false, VP); gl.uniform3fv(shade.u.L, L);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false);
+  for (const m of rows) { gl.uniformMatrix4fv(shade.u.M, false, M[m.body]); gl.drawArrays(gl.TRIANGLES, m.first, m.count); }
+  gl.depthMask(true); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND);
+  gl.useProgram(solid.p); gl.uniformMatrix4fv(solid.u.VP, false, VP); gl.uniform3fv(solid.u.eye, a.eye); gl.uniform3fv(solid.u.L, L);
+  for (const m of rows) {
+    gl.uniform3fv(solid.u.col, COL[m.tone]); gl.uniformMatrix4fv(solid.u.M, false, M[m.body]);
+    gl.drawArrays(gl.TRIANGLES, m.first, m.count);
+  }
+  flatDraw(arrows(), VP, F.p[2] + 0.2, [0.18, 0.44, 0.82, 0.85]);
+  if (F.push) flatDraw(pushArrow(), VP, F.p[2] + 0.02, [0.82, 0.10, 0.18, 0.9]);
+}
+function pushArrow() {
+  const n = Math.hypot(...F.push), [ux, uy] = F.push.map((v) => v / Math.max(n, 1e-6)), L0 = 0.16 + n / 300 * 0.5, out = [];
+  const P = (r, w) => [F.p[0] - ux * r - uy * w, F.p[1] - uy * r + ux * w], tri = (...q) => q.forEach((p) => out.push(...p));
+  const r0 = 0.34;
+  tri(P(r0 + 0.12, 0.028), P(r0 + 0.12, -0.028), P(r0 + L0, -0.028)); tri(P(r0 + 0.12, 0.028), P(r0 + L0, -0.028), P(r0 + L0, 0.028));
+  tri(P(r0 + 0.13, 0.08), P(r0 + 0.13, -0.08), P(r0, 0));
+  return new Float32Array(out);
+}
+function flatDraw(ar, VP, z, col) {
+  if (ar.length) {
+    gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u.VP, false, VP); gl.uniform1f(flat.u.z, z); gl.uniform4fv(flat.u.col, col);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.bindVertexArray(avao); gl.bindBuffer(gl.ARRAY_BUFFER, abuf); gl.bufferData(gl.ARRAY_BUFFER, ar, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, ar.length / 2);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+}
+let drag = null;
+cv.oncontextmenu = (e) => e.preventDefault();
+cv.onpointerdown = (e) => { drag = { b: e.button, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); };
+cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+cv.onpointermove = (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.b === 0) { cam.az -= dx * 0.008; cam.el = Math.max(-0.05, Math.min(1.5, cam.el + dy * 0.008)); } else {
+    const a = axes(), k = cam.dist * 0.76 / cv.clientHeight;
+    for (let i = 0; i < 3; i++) cam.t[i] += (-a.r[i] * dx + a.u[i] * dy) * k;
+  }
+};
+cv.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = Math.max(0.25, Math.min(6, cam.dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+
+async function boot() {
+  const [r, b] = await Promise.all([fetch('/mesh.json').then((x) => x.json()), fetch('/mesh.bin').then((x) => x.arrayBuffer())]);
+  const v = gl.createVertexArray();
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 12);
+  rows = r; vao = v;
+}
+knobs();
+connect();
+boot().catch((e) => { $('st').textContent = '形を読めませんでした：' + e.message; });
+draw();
+</script></body></html>
